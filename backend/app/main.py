@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -11,7 +12,13 @@ from app.api.auth import router as auth_router
 from app.core.database import Database
 from app.models.identity import RoleName
 
-app = FastAPI(title="Deliver Order Robot System", version="0.1.0")
+app = FastAPI(
+    title="Deliver Order Robot System",
+    summary="API reference for the delivery order platform.",
+    version="0.1.0",
+    docs_url=None,
+    redoc_url=None,
+)
 api = APIRouter(prefix="/api/v1")
 api.include_router(auth_router)
 dashboard_path = Path(__file__).resolve().parents[2] / "admin_dashboard" / "dist"
@@ -20,6 +27,30 @@ if dashboard_path.is_dir():
         "/dashboard-assets",
         StaticFiles(directory=dashboard_path),
         name="dashboard-assets",
+    )
+
+docs_assets = Path(__file__).resolve().parent / "static"
+if docs_assets.is_dir():
+    app.mount(
+        "/docs-assets",
+        StaticFiles(directory=docs_assets),
+        name="docs-assets",
+    )
+
+
+@app.get("/docs", include_in_schema=False)
+def api_docs() -> HTMLResponse:
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url or "/openapi.json",
+        title=f"{app.title} · API reference",
+        swagger_css_url="/docs-assets/docs.css",
+        swagger_ui_parameters={
+            "deepLinking": True,
+            "filter": True,
+            "displayRequestDuration": True,
+            "docExpansion": "list",
+            "defaultModelsExpandDepth": -1,
+        },
     )
 
 
