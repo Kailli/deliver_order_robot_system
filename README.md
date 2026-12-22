@@ -1,8 +1,35 @@
 # Deliver Order Robot System
 
-AI-powered restaurant ordering and robotic delivery platform. The goal is to connect the customer ordering workflow, kitchen preparation, and simulated table delivery through a single backend.
+Restaurant ordering and robotic delivery platform. The current repository is an early demo: it includes the operations API and dashboard plus a customer-facing Expo prototype. Ordering persistence, kitchen workflow, and robot delivery are future phases.
 
-**Phase 1** includes the FastAPI foundation, an operations dashboard served by the backend, and an Orion Expo demo. The API provides JWT login, role-based authorization, PostgreSQL migrations, account provisioning, and health checks. The demo provides table selection, menu browsing, cart editing, and scripted chat with sample data. Phase 2 will connect the customer workflow to the API.
+## Current features
+
+- **Operations dashboard:** checks FastAPI and PostgreSQL health, signs users in, shows the current account role, and checks kitchen access.
+- **FastAPI:** provides live/readiness health checks, JWT login and account profile endpoints, and a role-protected kitchen access check.
+- **PostgreSQL:** stores application users and roles. Alembic applies the schema; the seed command interactively creates demo accounts.
+- **Expo customer demo:** lets a guest select a table, search and filter the sample menu, set quantity and notes, and edit a client-side cart. Cart contents are held in app memory and are not submitted or persisted.
+- **Orion Mini chat:** sends recent chat messages to `POST /api/v1/chat`. A local rules-based analyzer reads menu category, stated preferences, and budget and returns suggestions from the sample menu. It makes no external AI call and needs no API key.
+
+There is no checkout/order API, kitchen order queue, saved table session, analytics pipeline, or robot-control integration yet. The mobile menu and cart remain a prototype separate from the backend ordering domain.
+
+## App preview
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="images/restaurant-home.png"><img src="images/restaurant-home.png" alt="Orion restaurant table selection screen" width="100%" /></a>
+      <br /><strong>Choose a table</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="images/food-menu.png"><img src="images/food-menu.png" alt="Orion sample food menu with categories and prices" width="100%" /></a>
+      <br /><strong>Browse the menu</strong>
+    </td>
+    <td align="center" width="33%">
+      <a href="images/ai-chat.png"><img src="images/ai-chat.png" alt="Orion Mini restaurant menu analysis chat" width="100%" /></a>
+      <br /><strong>Ask Orion Mini</strong>
+    </td>
+  </tr>
+</table>
 
 ## Repository setup
 
@@ -29,7 +56,7 @@ The account command prompts for a password. Open the [operations dashboard](http
 
 ## Run the API with local PostgreSQL
 
-Create a database and user in PostgreSQL and set `DATABASE_URL` and `JWT_SECRET` in `.env` using `.env.example` as a guide.
+Create a database and user in PostgreSQL and set `DATABASE_URL` and `JWT_SECRET` in `.env` using `.env.example` as a guide. The restaurant chat runs a lightweight local analysis of menu categories, stated preferences, and budget; it does not require an external AI account or API key.
 
 ```sh
 uv sync --locked --python 3.13
@@ -48,7 +75,7 @@ npm ci
 npm run web
 ```
 
-Open the URL printed by Expo. The web target works independently of the API. The imported app retains Expo SDK 51, so native testing requires an SDK-compatible client.
+Open the URL printed by Expo. Table, menu, and cart screens work as a client-side demo. Chat calls the FastAPI service on port 8000, so start the API to use Orion Mini. No external AI key is needed. The imported app retains Expo SDK 51, so native testing requires an SDK-compatible client.
 
 ## Test
 
@@ -64,16 +91,35 @@ See the [manual test steps](docs/testing.md) for expected authorization behavior
 ## Current architecture
 
 ```mermaid
-flowchart LR
-    Client["Operations dashboard / Swagger"] --> API["FastAPI"]
-    API --> Auth["JWT authentication and role checks"]
-    API --> Health["Database readiness"]
-    Auth --> DB[("PostgreSQL")]
+flowchart TB
+    subgraph Customer["Customer demo · Expo"]
+        Guest["Guest"] --> Table["Choose table"]
+        Table --> Menu["Search / filter sample menu"]
+        Menu --> Cart["Edit in-memory cart"]
+        Guest --> ChatUI["Orion Mini chat"]
+    end
+
+    subgraph Service["FastAPI · localhost:8000"]
+        ChatAPI["POST /api/v1/chat"] --> Mini["Local preference and budget rules"]
+        Mini --> SampleMenu["Sample menu catalog"]
+        Health["/health/live and /health/ready"]
+        Login["/api/v1/auth/login and /api/v1/auth/me"]
+        Kitchen["/api/v1/kitchen/access · role protected"]
+    end
+
+    ChatUI -->|"recent messages"| ChatAPI
+    Dashboard["Operations dashboard"] --> Health
+    Dashboard --> Login
+    Dashboard --> Kitchen
+    Login --> Users["Identity users and roles"]
+    Kitchen --> Users
+    Users --> DB[("PostgreSQL")]
     Health --> DB
-    Alembic --> DB
-    Mobile["Orion Expo demo"] -. "Planned integration" .-> API
+    Alembic["Alembic migrations"] --> DB
+
+    Cart -. "No order submission or persistence yet" .-> Future["Future ordering API"]
 ```
 
-The [Phase 1 database design](docs/database-design.md) covers users and roles. The [architecture plan](docs/architecture.md) covers orders, analytics, local AI, and robot simulation. The [source review](docs/original-app.md) records what was carried forward from Orion and how the sample workflow behaves.
+For the end-to-end behavior, see the [current architecture and flow](docs/architecture.md). The [database design](docs/database-design.md) documents the current users-and-roles schema and future order data. The [source review](docs/original-app.md) records what was carried forward from Orion.
 
 See the [engineering decisions](docs/engineering-decisions.md) for the API, authentication, and demo migration.

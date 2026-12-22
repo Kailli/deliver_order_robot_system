@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -9,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.auth import require_role
 from app.api.auth import router as auth_router
+from app.api.chat import router as chat_router
 from app.core.database import Database
 from app.models.identity import RoleName
 
@@ -21,6 +23,13 @@ app = FastAPI(
 )
 api = APIRouter(prefix="/api/v1")
 api.include_router(auth_router)
+api.include_router(chat_router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1):\d+",
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
 dashboard_path = Path(__file__).resolve().parents[2] / "admin_dashboard" / "dist"
 if dashboard_path.is_dir():
     app.mount(

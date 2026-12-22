@@ -7,7 +7,7 @@ The mobile baseline comes from the root Expo app at upstream revision `c95135f`.
 | Navigation | App state switches between table selection, menu, cart, chat, and a GPS screen | Table selection opens the menu directly. The header provides table, menu, chat, and cart entry points |
 | Menu | Bilingual sample catalog, category filtering, search, and item modal | Preserved the catalog, assets, and browsing flow |
 | Cart | Shared React context with local quantities and notes. Checkout showed a success alert | Preserved local cart editing. The cart shows its demo status |
-| Chat | Rules select scripted responses in memory | Preserved the scripted interaction with a demo label |
+| Chat | Rules selected short scripted responses in the client | Replaced with Orion Mini: a backend endpoint that locally matches user intent, menu category, preference terms, and budget against sample menu data. It does not call an external model. |
 | Authentication | Separate example login screens and legacy routes | New FastAPI authentication runs independently of the Expo demo |
 | Dependencies | Expo SDK 51, native packages, and server dependencies mixed in the root manifest | Kept Expo SDK 51 and the dependencies imported by the selected screens |
 

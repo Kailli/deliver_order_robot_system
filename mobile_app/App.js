@@ -57,15 +57,15 @@ const styles = StyleSheet.create({
   },
   banner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 12,
+    paddingHorizontal: 21, paddingVertical: 13,
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mark: {
-    width: 35, height: 35, borderWidth: 1, borderColor: colors.gold,
-    borderRadius: 18, justifyContent: 'center', alignItems: 'center',
+    width: 39, height: 39, borderWidth: 1, borderColor: colors.gold,
+    borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF0A',
   },
   markText: { color: colors.gold, fontFamily: serif, fontSize: 20 },
-  brand: { color: colors.paper, fontFamily: serif, fontSize: 26 },
-  table: { color: colors.gold, fontSize: 13, fontWeight: '600' },
+  brand: { color: colors.paper, fontFamily: serif, fontSize: 28, letterSpacing: -0.4 },
+  table: { color: colors.gold, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 },
   content: { flex: 1, backgroundColor: colors.canvas },
 });

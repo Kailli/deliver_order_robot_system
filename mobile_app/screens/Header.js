@@ -19,7 +19,7 @@ export default function Header({ active, navigate }) {
     <View style={styles.bar}>
       {pages.map(({ label, icon }) => {
         const selected = active === label;
-        const foreground = selected ? colors.forest : colors.muted;
+        const foreground = selected ? colors.deep : colors.muted;
         return (
           <Pressable
             key={label}
@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 6, paddingHorizontal: 12,
   },
   tab: { flex: 1, maxWidth: 145, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 12 },
-  selected: { backgroundColor: colors.soft },
-  label: { fontSize: 12, fontWeight: '600' },
+  selected: { backgroundColor: '#E9D8C3' },
+  label: { fontSize: 12, fontWeight: '700' },
 });
